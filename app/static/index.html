@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twiggy Genie | Food Ordering</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+ --green:#176b45; --lime:#d9f36a; --ink:#17251e;
+ --muted:#77827b; --cream:#fbfaf6; --line:#e9ece6;
+ --orange:#f27b45;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"DM Sans",Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.topbar{padding:15px 5%;display:flex;justify-content:space-between;align-items:center;background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.brand{font-size:23px;font-weight:800;color:var(--green)}
+.brand span{color:var(--ink)}
+.nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.nav button{background:#f0f5ed;color:var(--green);padding:10px 13px;border-radius:10px;font-weight:700}
+.nav .cart-nav{background:var(--green);color:white}
+main{max-width:1200px;margin:auto;padding:25px 20px 55px}
+.hero{background:linear-gradient(110deg,#123e2d,#218653);color:white;padding:45px;border-radius:25px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.hero h1{font:800 48px "Playfair Display",Georgia,serif;margin:15px 0}
+.hero p{line-height:1.7;color:#d5e8dc;max-width:540px}
+.hero-art{font-size:120px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--lime)}
+.btn{padding:12px 18px;border-radius:11px;background:var(--green);color:white;font-weight:800}
+.btn:hover{background:#105638}
+.btn-lime{background:var(--lime);color:#193c29}
+.btn-soft{background:#edf5ee;color:var(--green)}
+.btn-orange{background:var(--orange);color:white}
+.btn-danger{background:#fff0ed;color:#b44335}
+.btn-block{width:100%}
+.section{margin-top:32px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
+h2{font:800 27px "Playfair Display",Georgia,serif;margin:0 0 8px}
+.panel,.search-panel,.side-card{background:white;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 25px #173b2408}
+.search-main{display:grid;grid-template-columns:1fr auto;gap:10px}
+input,select{width:100%;padding:13px;border:1px solid #e1e7df;border-radius:11px;background:white;outline:none}
+input:focus,select:focus{border-color:var(--green)}
+label{display:block;font-size:11px;font-weight:800;color:#59665d;margin:0 0 7px}
+.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:15px}
+.chips{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:white;padding:9px 15px;border-radius:30px;font-size:12px;font-weight:800}
+.chip.active{background:var(--green);color:white}
+.result-line,.status{font-size:13px;color:var(--muted);margin-top:12px}
+.food-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:18px}
+.food-card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}
+.food-photo{height:175px;width:100%;object-fit:cover}
+.food-body{padding:15px}
+.food-body h3{margin:0;font-size:16px}
+.food-meta{font-size:12px;color:var(--muted);line-height:1.7;margin:10px 0}
+.food-bottom{display:flex;justify-content:space-between;align-items:center}
+.price{font-size:20px;font-weight:800;color:var(--green)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.side-card{position:sticky;top:90px}
+.cart-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.cart-item strong{font-size:13px}
+.cart-sub{font-size:11px;color:var(--muted);margin:6px 0}
+.cart-controls{display:flex;gap:6px;align-items:center}
+.cart-controls input{width:55px;padding:7px}
+.cart-controls button{padding:7px;font-size:11px}
+.cart-total{display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:15px;margin-top:12px}
+.order-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.order-details{background:#f5faf4;border:1px solid #dcebdd;padding:15px;border-radius:13px;margin-top:15px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.chat-window{height:250px;overflow:auto;background:#f7f9f5;padding:15px;border-radius:12px;white-space:pre-wrap;font-size:13px;line-height:1.6}
+.chat-compose{display:flex;gap:9px;margin-top:10px}
+.chat-compose input{flex:1}
+.footer{text-align:center;color:#929c94;font-size:11px;padding:30px}
+.auth-screen{min-height:85vh;display:grid;place-items:center;padding:25px}
+.auth-card{width:min(900px,100%);display:grid;grid-template-columns:1fr 1fr;background:white;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px #19372615}
+.auth-aside{background:linear-gradient(145deg,#123e2d,#218653);color:white;padding:40px;display:flex;flex-direction:column;justify-content:space-between;min-height:480px}
+.auth-aside h1{font:800 36px "Playfair Display",Georgia,serif}
+.auth-emoji{font-size:100px;text-align:center}
+.auth-form{padding:40px}
+.auth-tabs{display:flex;background:#f2f5f0;padding:5px;border-radius:12px;margin-bottom:25px}
+.auth-tabs button{flex:1;background:transparent;padding:11px;border-radius:9px;font-weight:800}
+.auth-tabs button.active{background:white;color:var(--green)}
+.field{margin-bottom:14px}
+.auth-switch{text-align:center;font-size:12px;margin-top:15px;color:var(--muted)}
+.link-btn{background:none;color:var(--green);font-weight:800}
+@media(max-width:850px){
+ .content-grid{grid-template-columns:1fr}
+ .side-card{position:static}
+ .filters{grid-template-columns:repeat(2,1fr)}
+ .food-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ .hero{padding:25px}
+ .hero h1{font-size:35px}
+ .hero-art{display:none}
+ .food-grid{grid-template-columns:1fr}
+ .auth-card{grid-template-columns:1fr}
+ .auth-aside{min-height:220px}
+ .auth-emoji{display:none}
+ .auth-form{padding:25px}
+ .search-main{grid-template-columns:1fr}
+ .nav button{font-size:11px;padding:8px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+ <div class="brand">🥗 twiggy<span>genie</span></div>
+ <nav class="nav hidden" id="appNav">
+  <button onclick="goTo('discover')">Discover</button>
+  <button onclick="goTo('assistant')">Genie AI</button>
+  <button onclick="goTo('orders')">Orders</button>
+  <button class="cart-nav" onclick="goTo('cart')">🛒 Cart <span id="navCartCount">0</span></button>
+  <button onclick="logout()">Log out</button>
+ </nav>
+</header>
+
+<section id="authScreen" class="auth-screen">
+ <div class="auth-card">
+  <div class="auth-aside">
+   <div>
+    <span class="eyebrow">GOOD FOOD, GOOD MOOD</span>
+    <h1>Your next favourite meal is just a search away.</h1>
+    <p>Discover dishes, find restaurants and let Genie make ordering simple.</p>
+   </div>
+   <div class="auth-emoji">🍜</div>
+   <span class="eyebrow">FRESH PICKS · SMART CHOICES</span>
+  </div>
+
+  <div class="auth-form">
+   <div class="auth-tabs">
+    <button id="loginTab" class="active" onclick="showAuth('login')">Log in</button>
+    <button id="signupTab" onclick="showAuth('signup')">Create account</button>
+   </div>
+
+   <div id="loginForm">
+    <h2>Welcome back</h2>
+    <p class="status">Log in to continue.</p>
+    <div class="field"><label>Email address</label><input id="loginEmail" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="Your password"></div>
+    <button class="btn btn-block" onclick="login()">Log in to Twiggy Genie</button>
+    <div class="auth-switch">New here? <button class="link-btn" onclick="showAuth('signup')">Create an account</button></div>
+   </div>
+
+   <div id="signupForm" class="hidden">
+    <h2>Create your account</h2>
+    <p class="status">Personalise your food experience.</p>
+    <div class="field"><label>Full name</label><input id="fullName" placeholder="Your name"></div>
+    <div class="field"><label>Email address</label><input id="signupEmail" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Password (minimum 8 characters)</label><input id="signupPassword" type="password" placeholder="Create password"></div>
+    <div class="field"><label>Delivery city</label><input id="city" value="Hyderabad"></div>
+    <div class="field">
+     <label>Food preference</label>
+     <select id="diet">
+      <option value="veg">Vegetarian</option>
+      <option value="nonveg">Non-vegetarian</option>
+      <option value="eggetarian">Eggetarian</option>
+      <option value="jain">Jain</option>
+     </select>
+    </div>
+    <div class="field"><label>Delivery address</label><input id="address" placeholder="Your address"></div>
+    <div class="field"><label>Allergies (comma separated)</label><input id="allergens" placeholder="peanut, dairy"></div>
+    <div class="field"><label>Default budget ₹</label><input id="budget" type="number" value="500"></div>
+    <button class="btn btn-block" onclick="register()">Create my account</button>
+    <div class="auth-switch">Already registered? <button class="link-btn" onclick="showAuth('login')">Log in</button></div>
+   </div>
+   <div class="status" id="authMessage"></div>
+  </div>
+ </div>
+</section>
+
+<main id="appMain" class="hidden">
+
+ <section class="hero">
+  <div>
+   <span class="eyebrow">YOUR PERSONAL FOOD COMPANION</span>
+   <h1>Cravings? We've got you.</h1>
+   <p>Discover dishes that fit your taste, budget and food preferences.</p>
+   <button class="btn btn-lime" onclick="goTo('discover')">Explore dishes →</button>
+   <button class="btn" onclick="goTo('assistant')">Talk to Genie ✨</button>
+  </div>
+  <div class="hero-art">🍱</div>
+ </section>
+
+ <section class="section" id="discover">
+  <div class="section-head">
+   <div><span class="eyebrow">MADE FOR YOUR CRAVINGS</span><h2>Find your next meal</h2></div>
+  </div>
+
+  <div class="search-panel">
+   <div class="search-main">
+    <input id="query" placeholder="Search Biryani, Dosa, Paneer..." onkeydown="if(event.key==='Enter')searchFood()">
+    <button class="btn" onclick="searchFood()">Search dishes →</button>
+   </div>
+
+   <div class="chips">
+    <button class="chip active" data-diet="" onclick="chooseDiet(this)">All food</button>
+    <button class="chip" data-diet="veg" onclick="chooseDiet(this)">🥬 Veg</button>
+    <button class="chip" data-diet="nonveg" onclick="chooseDiet(this)">🍗 Non-veg</button>
+   </div>
+
+   <div class="filters">
+    <div><label>MAX PRICE ₹</label><input id="maxPrice" type="number" placeholder="Any"></div>
+    <div><label>MAX DELIVERY MIN</label><input id="maxEta" type="number" placeholder="Any"></div>
+    <div><label>CUISINE</label><input id="cuisine" placeholder="Any"></div>
+    <div><label>MIN SPICE 0–5</label><input id="spice" type="number" min="0" max="5" placeholder="Any"></div>
+    <div><label>EXCLUDE ALLERGENS</label><input id="exclude" placeholder="peanut, dairy"></div>
+   </div>
+
+   <div style="margin-top:14px">
+    <button class="btn btn-soft" onclick="clearFilters()">Clear filters</button>
+   </div>
+   <div class="result-line" id="searchMessage">Search for a dish to see available options.</div>
+  </div>
+
+  <div class="food-grid" id="results"></div>
+ </section>
+
+ <section class="section content-grid">
+  <div>
+   <section class="panel" id="orders">
+    <span class="eyebrow">CHECK BEFORE YOU CONFIRM</span>
+    <h2>Your order</h2>
+    <p class="status">Review your cart and delivery details before placing your order.</p>
+    <div class="order-actions">
+     <button class="btn btn-soft" onclick="reviewOrder()">1. Review order</button>
+     <button class="btn btn-orange" onclick="confirmOrder()">2. Place order</button>
+    </div>
+    <div id="orderDetails" class="order-details hidden"></div>
+    <div id="orderMessage" class="status"></div>
+   </section>
+
+   <section class="panel section" id="tracking">
+    <h2>Track your order</h2>
+    <div style="display:flex;gap:9px">
+     <input id="trackingId" type="number" placeholder="Order ID">
+     <button class="btn" onclick="trackOrder()">Track</button>
+    </div>
+    <div id="trackingResult" class="order-details hidden"></div>
+   </section>
+
+   <section class="panel section" id="assistant">
+    <span class="eyebrow">YOUR AI FOOD COMPANION</span>
+    <h2>Chat with Genie ✨</h2>
+    <div class="chat-window" id="chatlog">Hi! I'm Genie, your food assistant. 🍃
+
+Tell me what you're craving.</div>
+    <div class="chat-compose">
+     <input id="chatInput" placeholder="Ask Genie something..." onkeydown="if(event.key==='Enter')sendChat()">
+     <button class="btn" onclick="sendChat()">Send</button>
+    </div>
+   </section>
+  </div>
+
+  <aside id="cart">
+   <div class="side-card">
+    <h2>Your basket <span id="cartCount" class="status">0 items</span></h2>
+    <div id="cartItems" class="status">Your basket is empty.</div>
+    <div class="cart-total"><span>Total</span><span id="cartTotal">₹0.00</span></div>
+    <button class="btn btn-block" style="margin-top:15px" onclick="reviewOrder()">Review basket →</button>
+   </div>
+  </aside>
+ </section>
+</main>
+
+<footer class="footer">TWIGGY GENIE · GOOD FOOD, MADE SIMPLE</footer>
+
+<script>
+const API = "http://127.0.0.1:8000";
+let token = localStorage.getItem("twiggy_token") || "";
+let selectedDiet = "";
+let cart = [];
+let confirmationId = null;
+
+function showAuth(type) {
+ document.getElementById("loginForm").classList.toggle("hidden", type !== "login");
+ document.getElementById("signupForm").classList.toggle("hidden", type !== "signup");
+ document.getElementById("loginTab").classList.toggle("active", type === "login");
+ document.getElementById("signupTab").classList.toggle("active", type === "signup");
+}
+
+function message(id, text) {
+ document.getElementById(id).textContent = text;
+}
+
+async function api(path, options = {}) {
+ const headers = {"Content-Type":"application/json", ...(options.headers || {})};
+ if (token) headers.Authorization = "Bearer " + token;
+
+ const response = await fetch(API + path, {...options, headers});
+ const data = await response.json();
+
+ if (!response.ok) {
+  throw new Error(data.detail || "Request failed");
+ }
+ return data;
+}
+
+async function login() {
+ try {
+  const data = await api("/auth/login", {
+   method:"POST",
+   body:JSON.stringify({
+    email:document.getElementById("loginEmail").value,
+    password:document.getElementById("loginPassword").value
+   })
+  });
+
+  token = data.access_token;
+  localStorage.setItem("twiggy_token", token);
+  openApp();
+ } catch(e) {
+  message("authMessage", e.message);
+ }
+}
+
+async function register() {
+ try {
+  const data = await api("/auth/register", {
+   method:"POST",
+   body:JSON.stringify({
+    full_name:document.getElementById("fullName").value,
+    email:document.getElementById("signupEmail").value,
+    password:document.getElementById("signupPassword").value,
+    city:document.getElementById("city").value,
+    diet:document.getElementById("diet").value,
+    address:document.getElementById("address").value,
+    allergens:document.getElementById("allergens").value.split(",").map(x=>x.trim()).filter(Boolean),
+    default_budget:Number(document.getElementById("budget").value || 500)
+   })
+  });
+
+  token = data.access_token;
+  localStorage.setItem("twiggy_token", token);
+  openApp();
+ } catch(e) {
+  message("authMessage", e.message);
+ }
+}
+
+function openApp() {
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("appMain").classList.remove("hidden");
+ document.getElementById("appNav").classList.remove("hidden");
+ loadCart();
+}
+
+function logout() {
+ token = "";
+ localStorage.removeItem("twiggy_token");
+ document.getElementById("appMain").classList.add("hidden");
+ document.getElementById("appNav").classList.add("hidden");
+ document.getElementById("authScreen").classList.remove("hidden");
+}
+
+function goTo(id) {
+ document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+function chooseDiet(button) {
+ selectedDiet = button.dataset.diet;
+ document.querySelectorAll(".chip").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ searchFood();
+}
+
+function clearFilters() {
+ ["query","maxPrice","maxEta","cuisine","spice","exclude"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+
+ selectedDiet = "";
+
+ document.querySelectorAll(".chip").forEach(b=>{
+  b.classList.toggle("active", b.dataset.diet === "");
+ });
+
+ searchFood();
+}
+
+/* UPDATED FOOD SEARCH */
+async function searchFood() {
+ const query = document.getElementById("query").value.trim();
+ const params = new URLSearchParams();
+
+ if (query) {
+  params.set("query", query);
+ }
+
+ message("searchMessage", "Searching for food...");
+
+ try {
+  const dishes = await api("/restaurants/search?" + params.toString());
+
+  const grid = document.getElementById("results");
+  grid.innerHTML = "";
+
+  if (!Array.isArray(dishes) || dishes.length === 0) {
+   message("searchMessage", "No matching dishes found. Try another food name.");
+   return;
+  }
+
+  message("searchMessage", dishes.length + " matching dishes found.");
+
+  dishes.forEach((dish, index) => {
+   const card = document.createElement("article");
+   card.className = "food-card";
+
+   const image = document.createElement("img");
+   image.className = "food-photo";
+   image.alt = dish.dish;
+
+   image.src = [
+    "https://images.unsplash.com/photo-1563379091339-03246963d96c?w=700",
+    "https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=700",
+    "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=700"
+   ][index % 3];
+
+   image.onerror = () => {
+    image.style.display = "none";
+   };
+
+   const body = document.createElement("div");
+   body.className = "food-body";
+
+   const title = document.createElement("h3");
+   title.textContent = dish.dish;
+
+   const meta = document.createElement("div");
+   meta.className = "food-meta";
+   meta.textContent =
+    dish.restaurant + " | " + dish.eta_minutes + " min | ⭐ " + dish.rating;
+
+   const bottom = document.createElement("div");
+   bottom.className = "food-bottom";
+
+   const price = document.createElement("span");
+   price.className = "price";
+   price.textContent = "₹" + dish.price;
+
+   const add = document.createElement("button");
+   add.className = "btn";
+   add.textContent = "Add +";
+   add.onclick = () => addToCart(dish.dish_id);
+
+   bottom.append(price, add);
+   body.append(title, meta, bottom);
+   card.append(image, body);
+   grid.appendChild(card);
+  });
+
+ } catch(e) {
+  message("searchMessage", e.message || "Unable to search food.");
+ }
+}
+
+async function addToCart(dishId) {
+ try {
+  await api("/cart/add", {
+   method:"POST",
+   body:JSON.stringify({dish_id:dishId,quantity:1})
+  });
+
+  await loadCart();
+  message("searchMessage", "Added to your basket!");
+ } catch(e) {
+  message("searchMessage", e.message);
+ }
+}
+
+async function loadCart() {
+ try {
+  const data = await api("/cart/");
+  cart = data.items || [];
+
+  const cartBox = document.getElementById("cartItems");
+  cartBox.innerHTML = "";
+
+  if (!cart.length) {
+   cartBox.textContent = "Your basket is empty.";
+  }
+
+  cart.forEach(item => {
+   const row = document.createElement("div");
+   row.className = "cart-item";
+
+   const name = document.createElement("strong");
+   name.textContent = item.dish_name;
+
+   const sub = document.createElement("div");
+   sub.className = "cart-sub";
+   sub.textContent = "₹" + item.unit_price + " each · Subtotal ₹" + item.subtotal;
+
+   const controls = document.createElement("div");
+   controls.className = "cart-controls";
+
+   const qty = document.createElement("input");
+   qty.type = "number";
+   qty.min = "1";
+   qty.value = item.quantity;
+   qty.onchange = () => updateQuantity(item.cart_item_id, qty.value);
+
+   const remove = document.createElement("button");
+   remove.className = "btn-danger";
+   remove.textContent = "Remove";
+   remove.onclick = () => removeItem(item.cart_item_id);
+
+   controls.append(qty, remove);
+   row.append(name, sub, controls);
+   cartBox.append(row);
+  });
+
+  const count = data.total_items || 0;
+  document.getElementById("cartCount").textContent = count + " items";
+  document.getElementById("navCartCount").textContent = count;
+  document.getElementById("cartTotal").textContent =
+   "₹" + Number(data.total_price || 0).toFixed(2);
+
+ } catch(e) {
+  message("cartItems", e.message);
+ }
+}
+
+async function updateQuantity(id, quantity) {
+ try {
+  await api("/cart/update/" + id, {
+   method:"PUT",
+   body:JSON.stringify({quantity:Number(quantity)})
+  });
+  await loadCart();
+ } catch(e) {
+  alert(e.message);
+  loadCart();
+ }
+}
+
+async function removeItem(id) {
+ try {
+  await api("/cart/remove/" + id, {method:"DELETE"});
+  await loadCart();
+ } catch(e) {
+  alert(e.message);
+ }
+}
+
+async function reviewOrder() {
+ try {
+  const data = await api("/orders/preview", {
+   method:"POST",
+   body:JSON.stringify({})
+  });
+
+  confirmationId = data.confirmation_id;
+
+  const box = document.getElementById("orderDetails");
+  box.classList.remove("hidden");
+  box.textContent =
+   "Order preview:\n" + JSON.stringify(data, null, 2) +
+   "\n\nStatus: Awaiting confirmation";
+
+  message("orderMessage", "Please check the details, then click Place order.");
+
+ } catch(e) {
+  message("orderMessage", e.message);
+ }
+}
+
+async function confirmOrder() {
+ if (!confirmationId) {
+  message("orderMessage", "First click Review order.");
+  return;
+ }
+
+ try {
+  const data = await api("/orders/confirm", {
+   method:"POST",
+   body:JSON.stringify({
+    confirmation_id:confirmationId,
+    confirm_large_order:false
+   })
+  });
+
+  confirmationId = null;
+
+  const orderId = data.order_id || data.id;
+  message("orderMessage", "Order placed successfully! Order ID: " + orderId);
+
+  if (orderId) {
+   document.getElementById("trackingId").value = orderId;
+  }
+
+  await loadCart();
+
+ } catch(e) {
+  message("orderMessage", e.message);
+ }
+}
+
+async function trackOrder() {
+ const id = document.getElementById("trackingId").value;
+
+ const box = document.getElementById("trackingResult");
+ box.classList.remove("hidden");
+
+ if (!id) {
+  box.textContent = "Enter an order ID.";
+  return;
+ }
+
+ try {
+  const data = await api("/orders/" + id);
+  box.textContent = JSON.stringify(data, null, 2);
+ } catch(e) {
+  box.textContent = e.message;
+ }
+}
+
+let chatMessages = [];
+
+async function sendChat() {
+ const input = document.getElementById("chatInput");
+ const text = input.value.trim();
+
+ if (!text) return;
+
+ input.value = "";
+ chatMessages.push({role:"user",content:text});
+
+ const log = document.getElementById("chatlog");
+ log.textContent += "\n\nYou: " + text + "\nGenie: ";
+
+ try {
+  const response = await fetch(API + "/chat", {
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer " + token
+   },
+   body:JSON.stringify({messages:chatMessages})
+  });
+
+  if (!response.ok) {
+   throw new Error("Chat request failed");
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let answer = "";
+
+  while (true) {
+   const {value,done} = await reader.read();
+   if (done) break;
+
+   buffer += decoder.decode(value,{stream:true});
+   const lines = buffer.split("\n");
+   buffer = lines.pop();
+
+   for (const line of lines) {
+    if (!line.startsWith("data: ")) continue;
+
+    try {
+     const event = JSON.parse(line.slice(6));
+     const chunk = event.text || event.content || "";
+
+     if (chunk) {
+      answer += chunk;
+      const position = log.textContent.lastIndexOf("Genie: ") + 7;
+      log.textContent = log.textContent.slice(0, position) + answer;
+     }
+    } catch(e) {}
+   }
+  }
+
+  chatMessages.push({
+   role:"assistant",
+   content:answer || "I couldn't generate a response."
+  });
+
+  if (!answer) {
+   log.textContent += "I couldn't generate a response.";
+  }
+
+ } catch(e) {
+  log.textContent += e.message;
+ }
+
+ log.scrollTop = log.scrollHeight;
+}
+
+if (token) {
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("appMain").classList.remove("hidden");
+ document.getElementById("appNav").classList.remove("hidden");
+ loadCart();
+} else {
+ document.getElementById("appNav").classList.add("hidden");
+}
+</script>
+
+</body>
+</html>

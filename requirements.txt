@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+pydantic[email]
+httpx
+mcp>=1.10,<2
+openai
+python-dotenv
+psycopg2-binary
+pytest
